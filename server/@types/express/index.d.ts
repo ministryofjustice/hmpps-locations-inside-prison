@@ -23,6 +23,7 @@ import {
 } from '../../data/types/locationsApi/certificationApprovalRequest'
 import { NotificationDetails } from '../../data/types/locationsApi/notificationDetails'
 import { PendingApprovalsBelow } from '../../data/types/locationsApi/pendingApprovalsBelow'
+import { CertificateDifference } from '../../controllers/workingCapacityMismatch/otherCertificateDifferences'
 
 export declare module 'express-session' {
   // Declare that the session will potentially contain these additional fields
@@ -31,6 +32,7 @@ export declare module 'express-session' {
     referrerUrl: string
     returnTo: string
     systemToken: string
+    userBackLink?: { url: string; text: string }
   }
 }
 
@@ -195,6 +197,7 @@ interface AllLocals {
   validationErrors: { text: string; href: string }[]
   values: FormWizard.Values
   valuesHaveChanged: boolean
+  userBackLink: { url: string; text: string }
   viewChangeRequestLink: string
   workingCapacity: string
   capacityData: BulkCapacityUpdate
@@ -267,6 +270,8 @@ interface AllLocals {
   continuedImportUrl: string
   pendingApprovalsBelow: PendingApprovalsBelow
   changeRequestsLink: string
+  otherCertificateDifferences: CertificateDifference[]
+  capacityChangeSentForApproval: boolean
 }
 
 type TypedLocals = Partial<AllLocals>
