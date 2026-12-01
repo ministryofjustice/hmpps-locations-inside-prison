@@ -169,7 +169,7 @@
     "esbuild-plugin-manifest": "^1.0.5",
     "esbuild-sass-plugin": "^3.7.0",
     "fishery": "^2.4.0",
-    "glob": "^13.0.7",
+    "glob": "^14.0.0",
     "jest": "30.5.2",
     "jest-html-reporter": "^4.4.3",
     "jest-junit": "^17.0.0",
