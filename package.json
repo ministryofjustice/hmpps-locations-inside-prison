@@ -84,7 +84,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-sqs": "3.1184.0",
-    "@ministryofjustice/frontend": "^11.1.0",
+    "@ministryofjustice/frontend": "^12.0.2",
     "@ministryofjustice/hmpps-audit-client": "2.3.0",
     "@ministryofjustice/hmpps-auth-clients": "^2.0.0",
     "@ministryofjustice/hmpps-monitoring": "^2.2.0",
