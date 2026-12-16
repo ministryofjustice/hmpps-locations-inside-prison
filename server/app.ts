@@ -21,7 +21,6 @@ import setUpWebSession from './middleware/setUpWebSession'
 
 import routes from './routes'
 import type { Services } from './services'
-import config from './config'
 import setUpFeatureFlags from './middleware/setUpFeatureFlags'
 import refreshSystemToken from './middleware/refreshSystemToken'
 import setUpMultipartFormDataParsing from './middleware/setUpMultipartFormDataParsing'
@@ -54,9 +53,7 @@ export default function createApp(services: Services): express.Application {
   app.use(setUpCurrentUser(services))
   app.use(refreshSystemToken(services))
 
-  if (config.environmentName !== 'Training') {
-    app.use(addBreadcrumb({ title: 'Digital Prison Services', href: app.locals.dpsUrl }))
-  }
+  app.use(addBreadcrumb({ title: 'Digital Prison Services', href: app.locals.dpsUrl }))
 
   app.use(routes(services))
 

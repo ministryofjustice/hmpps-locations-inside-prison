@@ -18,7 +18,6 @@ const production = process.env.NODE_ENV === 'production'
 
 const ENV_TAG_COLOURS: Record<string, string> = {
   'PRE-PRODUCTION': 'govuk-tag--green',
-  Training: 'govuk-tag--purple',
 }
 
 export default function nunjucksSetup(app: express.Express, applicationInfo: ApplicationInfo): void {
@@ -28,9 +27,7 @@ export default function nunjucksSetup(app: express.Express, applicationInfo: App
   app.locals.applicationName = 'Residential locations'
   app.locals.environmentName = config.environmentName
   app.locals.environmentNameColour = ENV_TAG_COLOURS[config.environmentName] || ''
-  app.locals.sandbox = config.sandbox
   app.locals.dpsUrl = config.services.dps
-  app.locals.productionUrl = config.productionUrl
 
   // Cachebusting version string
   if (production) {

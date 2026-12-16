@@ -104,23 +104,6 @@
 {% block container %}
   {% block topBanner %}
     {% block topBannerContent %}
-      {% if sandbox %}
-        <div id="top-banner">
-          <div class="govuk-width-container">
-            <div class="govuk-grid-row">
-              <div class="govuk-grid-column-three-quarters">
-                <h1 class="govuk-heading-l govuk-!-padding-top-5 govuk-!-margin-bottom-5">
-                  Residential locations (practice version)
-                </h1>
-                <a role="button" class="govuk-button govuk-button--inverse" href="{{ productionUrl }}">
-                  Switch to the live service
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      {% endif %}
-
       {% if user and user.userRoles and user.userRoles.includes('PERMISSION_OVERRIDE') %}
         <div id="top-banner">
           <div class="govuk-width-container">
@@ -219,27 +202,9 @@
 {% endblock %}
 
 {% block bodyEnd %}
-   {% if sandbox %}
-     <div class="sticky-footer sticky-footer-sandbox">
-   {% else %}
-     <div class="sticky-footer">
-    {% endif %}
+  <div class="sticky-footer">
     {% block stickyFooterContent %}
     {% endblock %}
-
-    {% if sandbox %}
-      <div class="sticky-footer__testing-banner">
-        <h2 class="sticky-footer__testing-banner__heading">
-          Practice version
-        </h2>
-
-        <ul class="sticky-footer__testing-banner__items">
-          <li class="sticky-footer__testing-banner__item">
-            <a href="{{ productionUrl }}">Switch to live service</a>
-          </li>
-        </ul>
-      </div>
-    {% endif %}
   </div>
 
  {% block pageJavascript %}

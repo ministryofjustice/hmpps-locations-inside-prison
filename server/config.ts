@@ -147,8 +147,6 @@ export default {
       url: 'https://www.google-analytics.com',
     },
   },
-  productionUrl: get('PRODUCTION_URL', '#'),
-  sandbox: environmentName === 'Training',
   feedbackFormUrl: get('FEEDBACK_FORM_URL', ''),
   featureFlags: {} as Record<string, boolean>,
 }
