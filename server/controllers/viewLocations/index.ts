@@ -1,4 +1,5 @@
 import { Request, Response } from 'express'
+import { NotFound } from 'http-errors'
 import { TypedLocals } from '../../@types/express'
 import { singularizeString } from '../../utils/utils'
 import paths from '../../utils/paths'
@@ -74,6 +75,10 @@ export default async (req: Request, res: Response) => {
 
   const isShowView = !!res.locals.locationId
   if (isShowView) {
+    if (res.locals.decoratedResidentialSummary.location.prisonId !== res.locals.prisonId) {
+      throw new NotFound('Location does not belong to this prison')
+    }
+
     await populateTopLevelDraftLocationSummary(req, res)
     populateBreadcrumbsForLocation(req, res)
     addActions(req, res)

@@ -1,5 +1,6 @@
 import { Request, Response } from 'express'
 import { DeepPartial } from 'fishery'
+import { NotFound } from 'http-errors'
 import controller, { addActions } from './index'
 import buildDecoratedLocation from '../../testutils/buildDecoratedLocation'
 import paths from '../../utils/paths'
@@ -108,6 +109,24 @@ describe('view locations show', () => {
       minLayout: 'three-quarters',
       title: 'Manage residential locations',
     })
+  })
+
+  it('throws NotFound when the location belongs to a different prison', async () => {
+    locationResidentialSummary.parentLocation.prisonId = 'MDI'
+
+    let error: unknown
+    try {
+      await controller(deepReq as Request, deepRes as Response)
+    } catch (caughtError) {
+      error = caughtError
+    }
+
+    expect(error).toBeInstanceOf(NotFound)
+    expect(error).toMatchObject({
+      status: 404,
+      message: 'Location does not belong to this prison',
+    })
+    expect(deepRes.render).not.toHaveBeenCalled()
   })
 
   describe('addActions', () => {
