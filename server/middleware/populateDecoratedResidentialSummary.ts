@@ -9,6 +9,7 @@ import getLocationAttributesIncludePending from '../utils/getLocationAttributesI
 import { PrisonConfiguration } from '../data/types/locationsApi'
 import config from '../config'
 import paths from '../utils/paths'
+import assertLocationBelongsToPrison from '../utils/assertLocationBelongsToPrison'
 
 export function showChangeCapacityLink(location: DecoratedLocation, req: Request) {
   const { active, capacity, leafLevel, status } = location
@@ -314,6 +315,9 @@ export default async function populateDecoratedResidentialSummary(req: Request, 
 
   try {
     const apiData = await locationsService.getResidentialSummary(systemToken, prisonId, locationId)
+    if ('parentLocation' in apiData) {
+      assertLocationBelongsToPrison(apiData.parentLocation, prisonId)
+    }
     const prisonConfiguration = await locationsService.getPrisonConfiguration(systemToken, prisonId)
     const residentialSummary: {
       location?: DecoratedLocation
