@@ -1,6 +1,7 @@
 import { DeepPartial } from 'fishery'
 import { Response } from 'express'
 import FormWizard from 'hmpo-form-wizard'
+import { NotFound } from 'http-errors'
 import populateCells from './populateCells'
 import LocationFactory from '../../../testutils/factories/location'
 
@@ -57,6 +58,35 @@ describe('populateCells', () => {
     expect(deepRes.locals.cells).toEqual(Object.values(locations))
     expect(deepReq.services.locationsService.getLocation).toHaveBeenCalledTimes(1)
     expect(deepReq.services.locationsService.getLocation).toHaveBeenCalledWith('token', 'l2')
+  })
+
+  it.each(['inactive list', 'individual lookup'])('rejects a cell from another prison from %s', async source => {
+    const otherPrisonCell = LocationFactory.build({ id: 'l2', prisonId: 'MDI' })
+    deepReq.services.locationsService.getInactiveCells = jest
+      .fn()
+      .mockResolvedValue(
+        source === 'inactive list' ? [locations.l1, otherPrisonCell, locations.l3] : [locations.l1, locations.l3],
+      )
+    deepReq.services.locationsService.getLocation = jest.fn().mockResolvedValue(otherPrisonCell)
+
+    await populateCells(deepReq as FormWizard.Request, deepRes as Response, next)
+
+    expect(next).toHaveBeenCalledTimes(1)
+    expect(next).toHaveBeenCalledWith(expect.any(NotFound))
+    expect(next.mock.calls[0][0]).toMatchObject({ status: 404, message: 'Location does not belong to this prison' })
+    expect(deepRes.locals.cells).toBeUndefined()
+  })
+
+  it('passes lookup failures to next without populating cells', async () => {
+    const error = new Error('Location lookup failed')
+    deepReq.services.locationsService.getInactiveCells = jest.fn().mockResolvedValue([locations.l1, locations.l3])
+    deepReq.services.locationsService.getLocation = jest.fn().mockRejectedValue(error)
+
+    await populateCells(deepReq as FormWizard.Request, deepRes as Response, next)
+
+    expect(next).toHaveBeenCalledTimes(1)
+    expect(next).toHaveBeenCalledWith(error)
+    expect(deepRes.locals.cells).toBeUndefined()
   })
 
   it('looks up no more than 10 missing cells at a time, keeping them in the order selected', async () => {

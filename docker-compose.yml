@@ -111,6 +111,7 @@ services:
       - AUTHORIZATION_SERVER_TOKEN_ENDPOINT_URL=http://hmpps-auth:8080/auth/oauth/token
       - SPRING_DATASOURCE_URL=jdbc:postgresql://manage-users-db:5432/manage-users-db
       - HMPPS_SQS_LOCALSTACK_URL=http://localstack:4566
+      - HMPPS_SQS_QUEUES_AUDIT_QUEUENAME=manage-users-audit-queue
 
   hmpps-external-users-api:
     image: ghcr.io/ministryofjustice/hmpps-external-users-api:latest

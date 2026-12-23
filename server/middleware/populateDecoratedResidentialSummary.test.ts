@@ -1,6 +1,8 @@
-import { Request } from 'express'
+import { Request, Response } from 'express'
+import { DeepPartial } from 'fishery'
+import { NotFound } from 'http-errors'
 import { DecoratedLocation } from '../decorators/decoratedLocation'
-import {
+import populateDecoratedResidentialSummary, {
   showChangeCapacityLink,
   showChangeDoorNumberLink,
   showChangeUsedForLink,
@@ -8,6 +10,33 @@ import {
   showEditLocalNameLink,
   showSanitationChangeLink,
 } from './populateDecoratedResidentialSummary'
+import LocationResidentialSummaryFactory from '../testutils/factories/locationResidentialSummary'
+
+describe('populateDecoratedResidentialSummary', () => {
+  it('passes a 404 to next before decorating a location from another prison', async () => {
+    const summary = LocationResidentialSummaryFactory.build()
+    summary.parentLocation.prisonId = 'MDI'
+    const req: DeepPartial<Request> = {
+      session: { systemToken: 'token' },
+      services: {
+        locationsService: {
+          getResidentialSummary: jest.fn().mockResolvedValue(summary),
+          getPrisonConfiguration: jest.fn(),
+        },
+      },
+    }
+    const res: DeepPartial<Response> = { locals: { prisonId: 'TST', locationId: summary.parentLocation.id } }
+    const next = jest.fn()
+
+    await populateDecoratedResidentialSummary(req as Request, res as Response, next)
+
+    expect(next).toHaveBeenCalledTimes(1)
+    expect(next).toHaveBeenCalledWith(expect.any(NotFound))
+    expect(next.mock.calls[0][0]).toMatchObject({ status: 404, message: 'Location does not belong to this prison' })
+    expect(req.services.locationsService.getPrisonConfiguration).not.toHaveBeenCalled()
+    expect(res.locals.decoratedResidentialSummary).toBeUndefined()
+  })
+})
 
 describe('populateDecoratedResidentialSummary - Link Visibility Functions', () => {
   const createMockRequest = (canAccessValue: boolean = true): Request =>
