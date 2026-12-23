@@ -21,14 +21,14 @@ router.use(addConstantToLocals(['accommodationTypes', 'convertedCellTypes', 'spe
 router.use('/current', addBreadcrumb({ title: '', href: '/' }), current)
 router.use(
   '/change-requests/:approvalRequestId/review',
-  redirectNonPendingRequest,
   populateApprovalRequest,
+  redirectNonPendingRequest,
   changeRequestsReview,
 )
 router.use(
   '/change-requests/:approvalRequestId/withdraw',
-  redirectNonPendingRequest,
   populateApprovalRequest,
+  redirectNonPendingRequest,
   changeRequestsWithdraw,
 )
 router.use('/change-requests/:approvalRequestId', populateApprovalRequest, changeRequestsShow)

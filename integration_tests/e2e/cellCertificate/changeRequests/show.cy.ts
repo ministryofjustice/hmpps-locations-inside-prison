@@ -198,7 +198,7 @@ context('Cell Certificate - Change Requests - Show', () => {
               }),
             ],
             planetFmReference: '12345678',
-            prisonId: 'MDI',
+            prisonId: 'TST',
             proposedReactivationDate: '2027-01-10',
             reasonForChange: 'Future cell integrity uncertain',
             workingCapacityChange: -2,
@@ -338,7 +338,7 @@ context('Cell Certificate - Change Requests - Show', () => {
                 ],
               }),
             ],
-            prisonId: 'MDI',
+            prisonId: 'TST',
           }),
         )
 
@@ -487,7 +487,7 @@ context('Cell Certificate - Change Requests - Show', () => {
                 ],
               }),
             ],
-            prisonId: 'MDI',
+            prisonId: 'TST',
           }),
         )
 

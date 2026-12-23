@@ -2,7 +2,7 @@ import { NextFunction, Request, Response } from 'express'
 import FormWizard from 'hmpo-form-wizard'
 import logger from '../../logger'
 import decorateLocation from '../decorators/location'
-import assertLocationBelongsToPrison from '../utils/assertLocationBelongsToPrison'
+import assertBelongsToPrison from '../utils/assertBelongsToPrison'
 
 type LocationLocals = 'location' | 'cell'
 const decoratedLocationLocalsMap: {
@@ -45,7 +45,7 @@ export default function populateLocation({
         )
       }
 
-      assertLocationBelongsToPrison(location, res.locals.prisonId)
+      assertBelongsToPrison(location, res.locals.prisonId)
       res.locals[localName || 'location'] = location
       if (!decorate) {
         if (next) {
