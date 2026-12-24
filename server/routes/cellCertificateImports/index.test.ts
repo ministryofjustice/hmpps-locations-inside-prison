@@ -22,11 +22,11 @@ const locationsService = new LocationsService(null) as jest.Mocked<LocationsServ
 const prisonService = new PrisonService(null) as jest.Mocked<PrisonService>
 const manageUsersService = new ManageUsersService(null) as jest.Mocked<ManageUsersService>
 
-const buildApp = (userRoles: string[], production = false): Express =>
+const buildApp = (userRoles: string[], production = false, caseloads = user.caseloads): Express =>
   appWithAllRoutes({
     production,
     services: { auditService, authService, locationsService, prisonService, manageUsersService },
-    userSupplier: () => ({ ...user, userRoles }),
+    userSupplier: () => ({ ...user, userRoles, caseloads }),
   })
 
 beforeEach(() => {
@@ -183,6 +183,55 @@ describe('rendering an import', () => {
         .post(`${paths.prison.cellCertificateImports('TST')}/import/import-1/continue`)
         .expect(403)
 
+      expect(locationsService.continueCellCertificatePreview).not.toHaveBeenCalled()
+    })
+
+    it('continues a preview that belongs to the prison', async () => {
+      locationsService.getCellCertificateImport.mockResolvedValue(sharedPreview)
+      locationsService.continueCellCertificatePreview.mockResolvedValue({ ...finishedImport, id: 'import-2' })
+
+      await request(buildApp(['MANAGE_RES_LOCATIONS_ADMIN']))
+        .post(`${paths.prison.cellCertificateImports('TST')}/import/import-1/continue`)
+        .expect(302)
+        .expect('Location', `${paths.prison.cellCertificateImports('TST')}/import/import-2`)
+
+      expect(locationsService.continueCellCertificatePreview).toHaveBeenCalledTimes(1)
+    })
+
+    // The prison in the address is what decides, not the one the user has selected
+    it('continues a preview at another prison in the user’s caseloads', async () => {
+      const caseloads = [
+        { id: 'TST', name: 'Test' },
+        { id: 'OTH', name: 'Other' },
+      ]
+      manageUsersService.getCaseloads.mockResolvedValue(caseloads)
+      locationsService.getPrisonConfiguration.mockResolvedValue({
+        prisonId: 'OTH',
+        resiLocationServiceActive: 'ACTIVE',
+        nonResiServiceActive: 'ACTIVE',
+        includeSegregationInRollCount: 'INACTIVE',
+        certificationApprovalRequired: 'ACTIVE',
+      })
+      locationsService.getCellCertificateImport.mockResolvedValue({ ...sharedPreview, prisonId: 'OTH' })
+      locationsService.continueCellCertificatePreview.mockResolvedValue({ ...finishedImport, id: 'import-2' })
+
+      await request(buildApp(['MANAGE_RES_LOCATIONS_ADMIN'], false, caseloads))
+        .post(`${paths.prison.cellCertificateImports('OTH')}/import/import-1/continue`)
+        .expect(302)
+        .expect('Location', `${paths.prison.cellCertificateImports('OTH')}/import/import-2`)
+
+      expect(locationsService.continueCellCertificatePreview).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not continue a preview under a prison it does not belong to', async () => {
+      locationsService.getCellCertificateImport.mockResolvedValue({ ...sharedPreview, prisonId: 'OTH' })
+      locationsService.continueCellCertificatePreview.mockResolvedValue({ ...finishedImport, id: 'import-2' })
+
+      const response = await request(buildApp(['MANAGE_RES_LOCATIONS_ADMIN']))
+        .post(`${paths.prison.cellCertificateImports('TST')}/import/import-1/continue`)
+        .expect(404)
+
+      expect(response.text).toContain('Page not found')
       expect(locationsService.continueCellCertificatePreview).not.toHaveBeenCalled()
     })
 

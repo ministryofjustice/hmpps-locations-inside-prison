@@ -1,5 +1,6 @@
 import { Request, Response } from 'express'
 import paths from '../../utils/paths'
+import assertBelongsToPrison from '../../utils/assertBelongsToPrison'
 
 /**
  * Continues a finished preview as a real import. The API copies the preview's rows into a new import and works
@@ -13,6 +14,10 @@ export default async (req: Request, res: Response) => {
   const { prisonId } = res.locals.prisonConfiguration
   const previewId = req.params.importId as string
   const listUrl = paths.prison.cellCertificateImports(prisonId)
+
+  // Checked outside the try below, so that a preview from another prison is not found rather than reported as a problem
+  const preview = await locationsService.getCellCertificateImport(systemToken, previewId)
+  assertBelongsToPrison(preview, prisonId, 'Cell certificate import')
 
   try {
     const certificateImport = await locationsService.continueCellCertificatePreview(systemToken, previewId)

@@ -10,6 +10,7 @@ describe('Cell certificate imports - continue a preview', () => {
   const locationsService = new LocationsService(null) as jest.Mocked<LocationsService>
 
   beforeEach(() => {
+    locationsService.getCellCertificateImport = jest.fn().mockResolvedValue({ id: 'preview-1', prisonId: 'TST' })
     deepReq = {
       flash: jest.fn(),
       session: { systemToken: 'token' },
@@ -35,6 +36,18 @@ describe('Cell certificate imports - continue a preview', () => {
       expect.objectContaining({ title: 'Cell certificate import started' }),
     )
     expect(deepRes.redirect).toHaveBeenCalledWith('/TST/cell-certificate-imports/import/import-2')
+  })
+
+  it('refuses a preview that belongs to another prison', async () => {
+    locationsService.getCellCertificateImport = jest.fn().mockResolvedValue({ id: 'preview-1', prisonId: 'OTH' })
+    locationsService.continueCellCertificatePreview = jest.fn()
+
+    await expect(continuePreview(deepReq as Request, deepRes as Response)).rejects.toMatchObject({ status: 404 })
+
+    expect(locationsService.getCellCertificateImport).toHaveBeenCalledWith('token', 'preview-1')
+    expect(locationsService.continueCellCertificatePreview).not.toHaveBeenCalled()
+    expect(deepReq.flash).not.toHaveBeenCalled()
+    expect(deepRes.redirect).not.toHaveBeenCalled()
   })
 
   it('returns to the preview with the reason when it cannot be continued', async () => {
