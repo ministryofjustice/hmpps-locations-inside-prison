@@ -1,7 +1,7 @@
 import { NextFunction, Response } from 'express'
 import FormWizard from 'hmpo-form-wizard'
 import limitConcurrency from '../../../utils/limitConcurrency'
-import assertLocationBelongsToPrison from '../../../utils/assertLocationBelongsToPrison'
+import assertBelongsToPrison from '../../../utils/assertBelongsToPrison'
 
 // Every inactive cell on a wing can be selected at once. Requesting them all at once uses up the API's database
 // connections, so the reactivation fails and every other caller of the API fails with it
@@ -22,7 +22,7 @@ export default async function populateCells(req: FormWizard.Request, res: Respon
     const cells = await Promise.all(
       selectedLocations.map(id => inactiveCellMap[id] || limit(() => locationsService.getLocation(systemToken, id))),
     )
-    cells.forEach(cell => assertLocationBelongsToPrison(cell, prisonId))
+    cells.forEach(cell => assertBelongsToPrison(cell, prisonId))
     res.locals.cells = cells
   } catch (error) {
     next(error)

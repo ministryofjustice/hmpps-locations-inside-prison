@@ -1,6 +1,7 @@
 // server/middleware/redirectCurrentCertificate.ts
 import { NextFunction, Request, Response } from 'express'
 import paths from '../utils/paths'
+import assertBelongsToPrison from '../utils/assertBelongsToPrison'
 
 export default async function redirectCurrentCertificate(
   req: Request,
@@ -12,6 +13,8 @@ export default async function redirectCurrentCertificate(
   const { locationsService } = req.services
 
   const certificate = await locationsService.getCellCertificate(systemToken, certificateId as string)
+
+  assertBelongsToPrison(certificate, res.locals.prisonId, 'Cell certificate')
 
   if (certificate.current) {
     res.redirect(paths.cellCertificate.view(certificate.prisonId))
